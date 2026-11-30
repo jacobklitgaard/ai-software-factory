@@ -1,0 +1,3 @@
+- add move rules
+- add a game clock
+- add saving
