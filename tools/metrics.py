@@ -9,11 +9,13 @@ REPO = "jacobklitgaard/ai-software-factory"
 
 
 def gh_list(path):
-    out = subprocess.run(
+    proc = subprocess.run(
         ["gh", "api", "--paginate", path, "--jq", ".[] | tojson"],
-        capture_output=True, text=True, check=True,
-    ).stdout
-    return [json.loads(line) for line in out.splitlines() if line.strip()]
+        capture_output=True, text=True,
+    )
+    if proc.returncode != 0:
+        raise SystemExit(f"gh failed: {proc.stderr.strip()}")
+    return [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
 
 
 def ts(value):
