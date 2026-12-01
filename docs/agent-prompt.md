@@ -17,3 +17,5 @@ Rules:
   STATUS: DONE
   or STATUS: QUESTION <your question>
   or STATUS: STUCK <the reason>
+- If a human comment on the issue was written after the status comment
+  "Status: Building", treat the newest one as review feedback and fix what it asks for.
