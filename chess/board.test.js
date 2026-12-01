@@ -49,3 +49,12 @@ test('renderBoard: 64 squares, rank 8 first, data-square set', () => {
   const pieces = board.children.flatMap(s => s.children).filter(c => c.className.startsWith('piece'));
   assert.strictEqual(pieces.length, 32);
 });
+
+test('board has exactly 64 squares', () => {
+  const doc = fakeDoc();
+  const board = doc.createElement('div');
+  renderBoard(board, doc);
+  const squares = board.children.filter(c => 'data-square' in c.attrs);
+  assert.strictEqual(squares.length, 64);
+  assert.strictEqual(new Set(squares.map(s => s.attrs['data-square'])).size, 64);
+});
