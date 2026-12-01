@@ -110,7 +110,7 @@ def run_task(issue):
     result = {"tests": "n/a", "test_output": "", "files": [], "flags": []}
     try:
         path = prepare_worktree(issue)
-        prompt = (path / "docs" / "agent-prompt.md").read_text()
+        prompt = git("show", "origin/main:docs/agent-prompt.md", cwd=REPO).stdout
         prompt = prompt.replace("{ISSUE_NUMBER}", str(issue))
         proc = subprocess.run(
             ["claude", "-p", prompt,
