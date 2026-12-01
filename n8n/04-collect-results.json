@@ -16,7 +16,7 @@
       "typeVersion": 1.4,
       "position": [
         0,
-        -16
+        -112
       ],
       "id": "4315be6a-e00a-4416-8584-bdccdda648ae",
       "name": "Schedule Trigger"
@@ -30,7 +30,7 @@
       "typeVersion": 4.5,
       "position": [
         224,
-        -16
+        -112
       ],
       "id": "536d9aed-fc5c-43bd-9660-5a6d1db77415",
       "name": "Get Results"
@@ -43,7 +43,7 @@
       "typeVersion": 2,
       "position": [
         448,
-        -16
+        -112
       ],
       "id": "90acc9e7-299d-446f-bdfa-e8e3ad762c59",
       "name": "Split Results"
@@ -77,7 +77,7 @@
       "typeVersion": 2.4,
       "position": [
         1120,
-        -16
+        -112
       ],
       "id": "7f5ca7ad-c3ca-4340-9c01-f5466682b49a",
       "name": "Still Building"
@@ -168,7 +168,7 @@
       "typeVersion": 3.5,
       "position": [
         1344,
-        -32
+        -128
       ],
       "id": "684f3527-0c20-4c75-91ce-3efd3f7ea65a",
       "name": "Switch"
@@ -201,7 +201,7 @@
       "typeVersion": 2.4,
       "position": [
         672,
-        -16
+        -112
       ],
       "id": "40c6a998-6c63-4447-9fea-44e76e381f67",
       "name": "Not Running"
@@ -227,7 +227,7 @@
       "typeVersion": 1.1,
       "position": [
         896,
-        -16
+        -112
       ],
       "id": "a8e4bf08-997f-4d4f-bdd6-2635cf7d2876",
       "name": "Get Issue",
@@ -247,14 +247,14 @@
         "nodeCredentialType": "githubApi",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  title: $('Get Issue').item.json.title,\n  head: 'issue-' + $('Not Running').item.json.issue,\n  base: 'main',\n  body: 'Closes #' + $('Not Running').item.json.issue + '\\n\\nAgent summary:\\n' + $('Not Running').item.json.summary.replace(/^STATUS:.*$/m, '').trim()\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  title: $('Get Issue').item.json.title,\n  head: 'issue-' + $('Not Running').item.json.issue,\n  base: 'main',\n  body: 'Closes #' + $('Not Running').item.json.issue\n    + '\\n\\n## Runner checks\\n'\n    + '- Tests: ' + ($('Not Running').item.json.tests || 'n/a') + '\\n'\n    + '- Changed files: ' + ($('Not Running').item.json.files || []).join(', ') + '\\n'\n    + (($('Not Running').item.json.flags || []).length ? '- FLAGGED: ' + $('Not Running').item.json.flags.join('; ') + '\\n' : '')\n    + '\\n## Test output\\n```\\n' + ($('Not Running').item.json.test_output || '') + '\\n```\\n'\n    + '\\n## Agent summary\\n' + $('Not Running').item.json.summary.replace(/^STATUS:.*$/m, '').trim()\n}) }}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
         1568,
-        -208
+        -304
       ],
       "id": "3f9f4814-2189-48b4-85a0-ffaa5f5355c9",
       "name": "Create PR",
@@ -293,45 +293,11 @@
       "typeVersion": 1.1,
       "position": [
         1792,
-        -208
+        -304
       ],
       "id": "bc5316c0-eb9d-4373-9961-f5d7f34bb4da",
       "name": "Set Your QA",
       "webhookId": "707d3fbe-d775-4ad6-8859-0cb0117f3e89",
-      "credentials": {
-        "githubApi": {
-          "id": "J47f96P8WtDM0tcz",
-          "name": "GitHub account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "createComment",
-        "owner": {
-          "__rl": true,
-          "value": "jacobklitgaard",
-          "mode": "name"
-        },
-        "repository": {
-          "__rl": true,
-          "value": "ai-software-factory",
-          "mode": "list",
-          "cachedResultName": "ai-software-factory",
-          "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
-        },
-        "issueNumber": "={{ $('Not Running').item.json.issue }}",
-        "body": "Pull request is ready for your review."
-      },
-      "type": "n8n-nodes-base.github",
-      "typeVersion": 1.1,
-      "position": [
-        2016,
-        -208
-      ],
-      "id": "11da418a-cf22-4c59-9cdf-bd531a882cce",
-      "name": "Add Comment",
-      "webhookId": "99a27899-2fa2-466f-9382-4de4365d89dc",
       "credentials": {
         "githubApi": {
           "id": "J47f96P8WtDM0tcz",
@@ -361,7 +327,7 @@
       "typeVersion": 1.1,
       "position": [
         1568,
-        -16
+        -112
       ],
       "id": "82fd443e-6a23-4de5-8425-32f995636105",
       "name": "Post Question",
@@ -401,7 +367,7 @@
       "typeVersion": 1.1,
       "position": [
         1792,
-        -16
+        -112
       ],
       "id": "fbdb3826-0ce4-4d5c-9266-ba12cd49f07a",
       "name": "Set Waiting",
@@ -435,7 +401,7 @@
       "typeVersion": 1.1,
       "position": [
         1568,
-        176
+        80
       ],
       "id": "64e4c2dd-d8bb-4889-b85d-6cb70c859735",
       "name": "Post Stuck Reason",
@@ -475,11 +441,156 @@
       "typeVersion": 1.1,
       "position": [
         1792,
-        176
+        80
       ],
       "id": "6d97bcd2-ed42-428b-b389-3bf55d56f545",
       "name": "Set Stuck",
       "webhookId": "7e458761-0dcf-4d49-8bbd-6c99c7f8cfbd",
+      "credentials": {
+        "githubApi": {
+          "id": "J47f96P8WtDM0tcz",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "66cc3a7a-be57-415d-b151-c89c53f7e754",
+              "leftValue": "={{ ($('Not Running').item.json.flags || []).length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2240,
+        -304
+      ],
+      "id": "9f7242fd-37a4-4167-8e3b-8b27b7794b70",
+      "name": "Has Flags?"
+    },
+    {
+      "parameters": {
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "jacobklitgaard",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ai-software-factory",
+          "mode": "list",
+          "cachedResultName": "ai-software-factory",
+          "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
+        },
+        "issueNumber": "={{ $('Not Running').item.json.issue }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "Your QA"
+            },
+            {
+              "label": "Flagged"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        2464,
+        -304
+      ],
+      "id": "2c0dfbbb-08ad-42d6-af99-5409552a2659",
+      "name": "Set Flagged",
+      "webhookId": "6e646484-b58c-492f-92b5-f7a631bc3eb5",
+      "credentials": {
+        "githubApi": {
+          "id": "J47f96P8WtDM0tcz",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "jacobklitgaard",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ai-software-factory",
+          "mode": "list",
+          "cachedResultName": "ai-software-factory",
+          "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
+        },
+        "issueNumber": "={{ $('Not Running').item.json.issue }}",
+        "body": "=Flagged: {{ $('Not Running').item.json.flags.join('; ') }}. Check these changes carefully: the agent may have made the tests pass by changing the tests."
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        2688,
+        -304
+      ],
+      "id": "c161162e-79f9-4b4e-92c3-8030e3fb2789",
+      "name": "Post Warning",
+      "webhookId": "7a485ffd-f020-46fa-9dc2-94efed2086ed",
+      "credentials": {
+        "githubApi": {
+          "id": "J47f96P8WtDM0tcz",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "jacobklitgaard",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ai-software-factory",
+          "mode": "list",
+          "cachedResultName": "ai-software-factory",
+          "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
+        },
+        "issueNumber": "={{ $('Not Running').item.json.issue }}",
+        "body": "Pull request is ready for your review."
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        -304
+      ],
+      "id": "11da418a-cf22-4c59-9cdf-bd531a882cce",
+      "name": "Post Ready Comment",
+      "webhookId": "99a27899-2fa2-466f-9382-4de4365d89dc",
       "credentials": {
         "githubApi": {
           "id": "J47f96P8WtDM0tcz",
@@ -596,7 +707,7 @@
       "main": [
         [
           {
-            "node": "Add Comment",
+            "node": "Post Ready Comment",
             "type": "main",
             "index": 0
           }
@@ -624,6 +735,39 @@
           }
         ]
       ]
+    },
+    "Has Flags?": {
+      "main": [
+        [
+          {
+            "node": "Set Flagged",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Flagged": {
+      "main": [
+        [
+          {
+            "node": "Post Warning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Ready Comment": {
+      "main": [
+        [
+          {
+            "node": "Has Flags?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -631,7 +775,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "e6adc58e-98e3-4ca3-a510-38f1176f875e",
+  "versionId": "fd0f32fd-0e59-45cf-9f84-66f13dbb396f",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "244e36795973ec6924748198112b0fed5d19b8f4e801b0ca8e03d1a94aa7b070"
