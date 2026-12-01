@@ -58,3 +58,8 @@ test('board has exactly 64 squares', () => {
   assert.strictEqual(squares.length, 64);
   assert.strictEqual(new Set(squares.map(s => s.attrs['data-square'])).size, 64);
 });
+
+test('starting position contains exactly 32 pieces', () => {
+  const pos = initialPosition();
+  assert.strictEqual(Object.keys(pos).length, 32);
+});
