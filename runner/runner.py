@@ -1,5 +1,6 @@
 import json
 import re
+import shutil
 import subprocess
 import threading
 from pathlib import Path
@@ -12,14 +13,18 @@ app = FastAPI()
 REPO = Path(__file__).resolve().parent.parent
 WORK_DIR = Path.home() / "factory-work"
 TIMEOUT_SECONDS = 30 * 60
+TEST_TIMEOUT_SECONDS = 120
+PRODUCT_DIR = "chess"
 
-# Valg A: smal liste. Agenten kan ikke pushe, ændre labels eller køre andet.
 ALLOWED_TOOLS = ",".join([
     "Read", "Edit", "Write", "Glob", "Grep",
     "Bash(git add:*)", "Bash(git commit:*)", "Bash(git status:*)",
     "Bash(git diff:*)", "Bash(git log:*)",
     "Bash(gh issue view:*)", "Bash(node --test:*)", "Bash(ls:*)",
 ])
+
+# En eksisterende testfil: mappen tests/ eller filer som *.test.js
+TEST_FILE = re.compile(r"(^|/)(tests?/|[^/]*\.test\.[cm]?js$)")
 
 results = {}  # issue-nummer -> resultat
 lock = threading.Lock()
@@ -62,8 +67,47 @@ def parse_status(text):
     return status, rest.strip()
 
 
+def changed_files(path):
+    """Liste af (statusbogstav, sti) for alt, agenten har ændret i forhold til main."""
+    out = git("diff", "--name-status", "origin/main...HEAD", cwd=path).stdout
+    files = []
+    for line in out.splitlines():
+        parts = line.split("\t")
+        for p in parts[1:]:
+            files.append((parts[0][0], p))
+    return files
+
+
+def find_flags(files):
+    flags = []
+    for status, p in files:
+        if p.startswith(".github/"):
+            flags.append(f"changed {p}")
+        elif TEST_FILE.search(p) and status in "MDR":
+            flags.append(f"modified existing test file {p}")
+    return flags
+
+
+def run_tests(path):
+    product = path / PRODUCT_DIR
+    if not product.exists() or not any(product.rglob("*.test.*")):
+        return "none", "No test files found"
+    if shutil.which("node") is None:
+        return "skipped", "node was not found on this machine"
+    try:
+        proc = subprocess.run(
+            ["node", "--test"], cwd=product, capture_output=True, text=True,
+            timeout=TEST_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired:
+        return "failed", "Tests timed out"
+    output = (proc.stdout + proc.stderr)[-1500:]
+    return ("passed" if proc.returncode == 0 else "failed"), output
+
+
 def run_task(issue):
     branch = f"issue-{issue}"
+    result = {"tests": "n/a", "test_output": "", "files": [], "flags": []}
     try:
         path = prepare_worktree(issue)
         prompt = (path / "docs" / "agent-prompt.md").read_text()
@@ -80,18 +124,31 @@ def run_task(issue):
             text = proc.stdout
         status, message = parse_status(text)
         if status == "DONE":
-            commits = int(git("rev-list", "--count", "origin/main..HEAD",
-                              cwd=path).stdout.strip())
-            if commits == 0:
+            files = changed_files(path)
+            if not files:
                 status, message = "STUCK", "Agent said DONE but made no commits"
             else:
-                git("push", "-u", "origin", branch, cwd=path)
-        results[issue] = {"status": status, "message": message,
-                          "summary": text[-2000:]}
+                tests, output = run_tests(path)
+                result.update(
+                    tests=tests,
+                    test_output=output,
+                    files=sorted({p for _, p in files}),
+                    flags=find_flags(files),
+                )
+                if git("status", "--porcelain", cwd=path).stdout.strip():
+                    result["flags"].append(
+                        "uncommitted changes were left in the work folder"
+                    )
+                if tests == "failed":
+                    status, message = "STUCK", "Tests failed when the runner ran them"
+                else:
+                    git("push", "-u", "origin", branch, cwd=path)
+        result.update(status=status, message=message, summary=text[-2000:])
     except subprocess.TimeoutExpired:
-        results[issue] = {"status": "STUCK", "message": "Timed out after 30 minutes"}
+        result.update(status="STUCK", message="Timed out after 30 minutes")
     except Exception as exc:
-        results[issue] = {"status": "STUCK", "message": f"Runner error: {exc}"}
+        result.update(status="STUCK", message=f"Runner error: {exc}")
+    results[issue] = result
 
 
 @app.get("/health")
