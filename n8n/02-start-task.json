@@ -6,7 +6,8 @@
         "rule": {
           "interval": [
             {
-              "field": "minutes"
+              "field": "minutes",
+              "minutesInterval": 3
             }
           ]
         }
@@ -15,7 +16,7 @@
       "typeVersion": 1.4,
       "position": [
         0,
-        -96
+        0
       ],
       "id": "f92e3e3c-7ce6-4e44-9a39-d2f0f9ccb05c",
       "name": "Schedule Trigger"
@@ -44,7 +45,7 @@
       "typeVersion": 1.1,
       "position": [
         224,
-        -96
+        0
       ],
       "id": "6baa7f31-b609-4e5c-92b1-66f7477d15e9",
       "name": "Get Building",
@@ -86,7 +87,7 @@
       "typeVersion": 2.4,
       "position": [
         448,
-        -96
+        0
       ],
       "id": "cbf18a39-ec1c-476d-b6ff-a13f163d3264",
       "name": "If"
@@ -106,7 +107,7 @@
       "typeVersion": 1,
       "position": [
         896,
-        -96
+        0
       ],
       "id": "b0386e78-3e2a-4d57-846d-7411cf0993fe",
       "name": "Sort"
@@ -117,7 +118,7 @@
       "typeVersion": 1,
       "position": [
         1120,
-        -96
+        0
       ],
       "id": "104cb5a1-ccc5-4d6b-b3a9-9bf0dfc2729c",
       "name": "Limit"
@@ -146,7 +147,7 @@
       "typeVersion": 1.1,
       "position": [
         672,
-        -96
+        0
       ],
       "id": "edf834f7-e956-43da-a170-5d6f7fb3aacc",
       "name": "Get Approved",
@@ -186,7 +187,7 @@
       "typeVersion": 1.1,
       "position": [
         1344,
-        -96
+        0
       ],
       "id": "2b5e1f53-8ed0-4f72-b53a-106faab8d209",
       "name": "Set Building",
@@ -213,13 +214,13 @@
           "cachedResultName": "ai-software-factory",
           "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
         },
-        "issueNumber": "={{ $('Limit').item.json.number }}",
-        "body": "=Status: Building. Work on the branch issue-{{ $json.number }}."
+        "issueNumber": "={{ $('Set Building').item.json.number }}",
+        "body": "=Status: Building. The runner has started the agent on branch issue-{{ $('Set Building').item.json.number }}"
       },
       "type": "n8n-nodes-base.github",
       "typeVersion": 1.1,
       "position": [
-        1568,
+        1792,
         -96
       ],
       "id": "427f0fb1-bcd3-4671-8906-8ba551b053f4",
@@ -231,6 +232,99 @@
           "name": "GitHub account"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "jacobklitgaard",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ai-software-factory",
+          "mode": "list",
+          "cachedResultName": "ai-software-factory",
+          "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
+        },
+        "issueNumber": "={{ $('Set Building').item.json.number }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "Stuck"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        96
+      ],
+      "id": "c2129bd6-18df-421b-82fd-5632b0411969",
+      "name": "Set Stuck",
+      "webhookId": "3af31645-2a93-418a-a295-895c9a3791cd",
+      "credentials": {
+        "githubApi": {
+          "id": "J47f96P8WtDM0tcz",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "jacobklitgaard",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ai-software-factory",
+          "mode": "list",
+          "cachedResultName": "ai-software-factory",
+          "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
+        },
+        "issueNumber": "={{ $('Set Building').item.json.number }}",
+        "body": "The runner could not be reached or was busy. Start it, then set the label Approved to try again."
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        96
+      ],
+      "id": "ca1c40c3-fd87-4629-afe7-f0ba587494a6",
+      "name": "Add Comment1",
+      "webhookId": "51668591-94e4-4ae6-a9e1-f651e7d1f451",
+      "credentials": {
+        "githubApi": {
+          "id": "J47f96P8WtDM0tcz",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8010/task",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"issue\": {{ $json.number }}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "84a77d2c-4db8-4530-bbde-f42644dce95e",
+      "name": "Start Runner",
+      "onError": "continueErrorOutput"
     }
   ],
   "pinData": {},
@@ -305,7 +399,36 @@
       "main": [
         [
           {
+            "node": "Start Runner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Stuck": {
+      "main": [
+        [
+          {
+            "node": "Add Comment1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Runner": {
+      "main": [
+        [
+          {
             "node": "Add Comment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Stuck",
             "type": "main",
             "index": 0
           }
@@ -313,12 +436,12 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "d861fb26-c656-471c-be51-6eac0b68e02c",
+  "versionId": "34803fa6-b453-4a04-8e09-88539da03b02",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "244e36795973ec6924748198112b0fed5d19b8f4e801b0ca8e03d1a94aa7b070"
