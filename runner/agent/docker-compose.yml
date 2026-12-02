@@ -1,0 +1,14 @@
+services:
+  proxy:
+    build: ./proxy
+    container_name: factory-proxy
+    restart: unless-stopped
+    networks:
+      - internal
+      - egress
+networks:
+  internal:
+    name: factory-internal
+    internal: true
+  egress:
+    name: factory-egress
