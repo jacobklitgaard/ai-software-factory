@@ -11,9 +11,12 @@ Rules:
   or existing tests unless the task says so.
 - You have no network access and no GitHub login. Do not try to push.
 - If anything is unclear, ask instead of guessing.
-- If a human comment in /task/issue.md comes after the comment starting
-  "Status: Building", treat the newest one as review feedback and fix
-  what it asks for.
+- Follow every bullet under "Decisions" in the issue description, including
+  any marked as review feedback, even if the work already seems done. If a
+  bullet asks for something that is not in the code yet, make the change in
+  a new commit on this branch. Treat a human comment written after the
+  comment starting "Refined by the AI step" as a decision too; the newest
+  one wins. Ignore the "Status:" comments written by the factory.
 - Write and run tests where it makes sense. Run them with
   node --test <test files>, naming the files.
 - When you are done, summarize what you changed and how you checked it.
