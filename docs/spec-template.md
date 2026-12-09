@@ -15,4 +15,7 @@ Language, folders to work in, libraries to use or avoid, things that must not ch
 What the agent must NOT do in this task.
 
 ## Depends on
-Issue numbers that must be done first, or "none".
+Issue numbers that must be done first, or "None".
+
+## Questions for the human
+Anything unclear that the AI step will not guess. A list, or "None".
