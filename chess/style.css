@@ -6,13 +6,13 @@ body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify
   border: 4px solid #5a3e2b;
 }
 .square { position: relative; display: flex; align-items: center; justify-content: center; }
-.square.light { background: #f0d9b5; }
-.square.dark { background: #b58863; }
+.square.light { background: #ffe0b2; }
+.square.dark { background: #3b7339; }
 .piece { font-size: min(8vw, 8vh); line-height: 1; user-select: none; }
 .piece.white { color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 1px #000; }
 .piece.black { color: #111; text-shadow: 0 0 1px #fff8; }
 .coord { position: absolute; font-size: min(2vw, 2vh); font-weight: 600; }
-.square.light .coord { color: #b58863; }
-.square.dark .coord { color: #f0d9b5; }
+.square.light .coord { color: #3b7339; }
+.square.dark .coord { color: #ffe0b2; }
 .rank-label { top: 2px; left: 3px; }
 .file-label { bottom: 1px; right: 3px; }
