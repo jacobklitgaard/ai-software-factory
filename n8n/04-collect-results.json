@@ -3,211 +3,6 @@
   "nodes": [
     {
       "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "field": "minutes",
-              "minutesInterval": 3
-            }
-          ]
-        }
-      },
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.4,
-      "position": [
-        0,
-        -112
-      ],
-      "id": "4315be6a-e00a-4416-8584-bdccdda648ae",
-      "name": "Schedule Trigger"
-    },
-    {
-      "parameters": {
-        "url": "http://host.docker.internal:8010/results",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        224,
-        -112
-      ],
-      "id": "536d9aed-fc5c-43bd-9660-5a6d1db77415",
-      "name": "Get Results"
-    },
-    {
-      "parameters": {
-        "jsCode": "const data = $input.first().json;\nreturn Object.entries(data).map(([issue, r]) => ({\n  json: { issue: Number(issue), ...r }\n}));"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        448,
-        -112
-      ],
-      "id": "90acc9e7-299d-446f-bdfa-e8e3ad762c59",
-      "name": "Split Results"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 4
-          },
-          "conditions": [
-            {
-              "id": "127aac65-f053-4e99-9339-a70cce2213a6",
-              "leftValue": "={{ $json.labels.map(l => l.name).includes('Building') }}",
-              "rightValue": "true",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.4,
-      "position": [
-        1120,
-        -112
-      ],
-      "id": "7f5ca7ad-c3ca-4340-9c01-f5466682b49a",
-      "name": "Still Building"
-    },
-    {
-      "parameters": {
-        "rules": {
-          "values": [
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $('Not Running').item.json.status }}",
-                    "rightValue": "DONE",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    },
-                    "id": "65e589d5-59f5-4cea-9e16-712fc4076fc2"
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "DONE"
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "id": "9c843144-bd85-4093-b69c-b817209a2174",
-                    "leftValue": "={{ $('Not Running').item.json.status }}",
-                    "rightValue": "QUESTION",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals",
-                      "name": "filter.operator.equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "QUESTION"
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "id": "5cbfcceb-d297-45e6-bb2a-710b8d266882",
-                    "leftValue": "={{ $('Not Running').item.json.status }}",
-                    "rightValue": "STUCK",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals",
-                      "name": "filter.operator.equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              },
-              "renameOutput": true,
-              "outputKey": "STUCK"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3.5,
-      "position": [
-        1344,
-        -128
-      ],
-      "id": "684f3527-0c20-4c75-91ce-3efd3f7ea65a",
-      "name": "Switch"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 4
-          },
-          "conditions": [
-            {
-              "id": "71229e4e-02f0-4ee9-ab3c-eebdcb6ae289",
-              "leftValue": "={{ $json.status }}",
-              "rightValue": "running",
-              "operator": {
-                "type": "string",
-                "operation": "notEquals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.filter",
-      "typeVersion": 2.4,
-      "position": [
-        672,
-        -112
-      ],
-      "id": "40c6a998-6c63-4447-9fea-44e76e381f67",
-      "name": "Not Running"
-    },
-    {
-      "parameters": {
         "operation": "get",
         "owner": {
           "__rl": true,
@@ -247,7 +42,7 @@
         "nodeCredentialType": "githubApi",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  title: $('Get Issue').item.json.title,\n  head: 'issue-' + $('Not Running').item.json.issue,\n  base: 'main',\n  body: 'Closes #' + $('Not Running').item.json.issue\n    + '\\n\\n## Runner checks\\n'\n    + '- Tests: ' + ($('Not Running').item.json.tests || 'n/a') + '\\n'\n    + '- Changed files: ' + ($('Not Running').item.json.files || []).join(', ') + '\\n'\n    + (($('Not Running').item.json.flags || []).length ? '- FLAGGED: ' + $('Not Running').item.json.flags.join('; ') + '\\n' : '')\n    + '\\n## Test output\\n```\\n' + ($('Not Running').item.json.test_output || '') + '\\n```\\n'\n    + '\\n## Agent summary\\n' + $('Not Running').item.json.summary.replace(/^STATUS:.*$/m, '').trim()\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  title: $('Get Issue').item.json.title,\n  head: 'issue-' + $('Only Finished Tasks').item.json.issue,\n  base: 'main',\n  body: 'Closes #' + $('Only Finished Tasks').item.json.issue\n    + '\\n\\n## Runner checks\\n'\n    + '- Tests: ' + ($('Only Finished Tasks').item.json.tests || 'n/a') + '\\n'\n    + '- Changed files: ' + ($('Only Finished Tasks').item.json.files || []).join(', ') + '\\n'\n    + (($('Only Finished Tasks').item.json.flags || []).length ? '- FLAGGED: ' + $('Only Finished Tasks').item.json.flags.join('; ') + '\\n' : '')\n    + '\\n## Test output\\n```\\n' + ($('Only Finished Tasks').item.json.test_output || '') + '\\n```\\n'\n    + '\\n## Agent summary\\n' + $('Only Finished Tasks').item.json.summary.replace(/^STATUS:.*$/m, '').trim()\n}) }}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -263,7 +58,8 @@
           "id": "J47f96P8WtDM0tcz",
           "name": "GitHub account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -280,7 +76,7 @@
           "cachedResultName": "ai-software-factory",
           "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
         },
-        "issueNumber": "={{ $('Not Running').item.json.issue }}",
+        "issueNumber": "={{ $('Only Finished Tasks').item.json.issue }}",
         "editFields": {
           "labels": [
             {
@@ -320,8 +116,8 @@
           "cachedResultName": "ai-software-factory",
           "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
         },
-        "issueNumber": "={{ $('Not Running').item.json.issue }}",
-        "body": "=The agent has a question:\n\n{{ $('Not Running').item.json.message }}\n\nAnswer in a comment on this issue, then set the label Approved to let the agent continue."
+        "issueNumber": "={{ $('Only Finished Tasks').item.json.issue }}",
+        "body": "=The agent has a question:\n\n{{ $('Only Finished Tasks').item.json.message }}\n\nAnswer in a comment on this issue, then set the label Approved to let the agent continue."
       },
       "type": "n8n-nodes-base.github",
       "typeVersion": 1.1,
@@ -354,7 +150,7 @@
           "cachedResultName": "ai-software-factory",
           "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
         },
-        "issueNumber": "={{ $('Not Running').item.json.issue }}",
+        "issueNumber": "={{ $('Only Finished Tasks').item.json.issue }}",
         "editFields": {
           "labels": [
             {
@@ -394,8 +190,8 @@
           "cachedResultName": "ai-software-factory",
           "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
         },
-        "issueNumber": "={{ $('Not Running').item.json.issue }}",
-        "body": "=The agent is stuck: {{ $('Not Running').item.json.message }}\n\nFix the problem, then set the label Approved to try again."
+        "issueNumber": "={{ $('Only Finished Tasks').item.json.issue }}",
+        "body": "=The agent is stuck: {{ $('Only Finished Tasks').item.json.message }}\n\nFix the problem, then set the label Approved to try again."
       },
       "type": "n8n-nodes-base.github",
       "typeVersion": 1.1,
@@ -428,7 +224,7 @@
           "cachedResultName": "ai-software-factory",
           "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
         },
-        "issueNumber": "={{ $('Not Running').item.json.issue }}",
+        "issueNumber": "={{ $('Only Finished Tasks').item.json.issue }}",
         "editFields": {
           "labels": [
             {
@@ -465,7 +261,7 @@
           "conditions": [
             {
               "id": "66cc3a7a-be57-415d-b151-c89c53f7e754",
-              "leftValue": "={{ ($('Not Running').item.json.flags || []).length > 0 }}",
+              "leftValue": "={{ ($('Only Finished Tasks').item.json.flags || []).length > 0 }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -502,7 +298,7 @@
           "cachedResultName": "ai-software-factory",
           "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
         },
-        "issueNumber": "={{ $('Not Running').item.json.issue }}",
+        "issueNumber": "={{ $('Only Finished Tasks').item.json.issue }}",
         "editFields": {
           "labels": [
             {
@@ -545,8 +341,8 @@
           "cachedResultName": "ai-software-factory",
           "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
         },
-        "issueNumber": "={{ $('Not Running').item.json.issue }}",
-        "body": "=Flagged: {{ $('Not Running').item.json.flags.join('; ') }}. Check these changes carefully: the agent may have made the tests pass by changing the tests."
+        "issueNumber": "={{ $('Only Finished Tasks').item.json.issue }}",
+        "body": "=Flagged: {{ $('Only Finished Tasks').item.json.flags.join('; ') }}. Check these changes carefully: the agent may have made the tests pass by changing the tests."
       },
       "type": "n8n-nodes-base.github",
       "typeVersion": 1.1,
@@ -579,7 +375,7 @@
           "cachedResultName": "ai-software-factory",
           "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
         },
-        "issueNumber": "={{ $('Not Running').item.json.issue }}",
+        "issueNumber": "={{ $('Only Finished Tasks').item.json.issue }}",
         "body": "Pull request is ready for your review."
       },
       "type": "n8n-nodes-base.github",
@@ -597,95 +393,220 @@
           "name": "GitHub account"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "127aac65-f053-4e99-9339-a70cce2213a6",
+              "leftValue": "={{ $json.labels.map(l => l.name).includes('Building') }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1120,
+        -112
+      ],
+      "id": "7f5ca7ad-c3ca-4340-9c01-f5466682b49a",
+      "name": "Has Building Label?"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 3
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        -112
+      ],
+      "id": "4315be6a-e00a-4416-8584-bdccdda648ae",
+      "name": "Every 3 Minutes"
+    },
+    {
+      "parameters": {
+        "url": "http://host.docker.internal:8010/results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        -112
+      ],
+      "id": "536d9aed-fc5c-43bd-9660-5a6d1db77415",
+      "name": "Get Runner Results"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nreturn Object.entries(data).map(([issue, r]) => ({\n  json: { issue: Number(issue), ...r }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -112
+      ],
+      "id": "90acc9e7-299d-446f-bdfa-e8e3ad762c59",
+      "name": "One Item Per Task"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "71229e4e-02f0-4ee9-ab3c-eebdcb6ae289",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "running",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        -112
+      ],
+      "id": "40c6a998-6c63-4447-9fea-44e76e381f67",
+      "name": "Only Finished Tasks"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Only Finished Tasks').item.json.status }}",
+                    "rightValue": "DONE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "65e589d5-59f5-4cea-9e16-712fc4076fc2"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "DONE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "9c843144-bd85-4093-b69c-b817209a2174",
+                    "leftValue": "={{ $('Only Finished Tasks').item.json.status }}",
+                    "rightValue": "QUESTION",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "QUESTION"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "5cbfcceb-d297-45e6-bb2a-710b8d266882",
+                    "leftValue": "={{ $('Only Finished Tasks').item.json.status }}",
+                    "rightValue": "STUCK",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "STUCK"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1344,
+        -128
+      ],
+      "id": "684f3527-0c20-4c75-91ce-3efd3f7ea65a",
+      "name": "Result Status"
     }
   ],
   "pinData": {},
   "connections": {
-    "Schedule Trigger": {
-      "main": [
-        [
-          {
-            "node": "Get Results",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get Results": {
-      "main": [
-        [
-          {
-            "node": "Split Results",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Split Results": {
-      "main": [
-        [
-          {
-            "node": "Not Running",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Still Building": {
-      "main": [
-        [
-          {
-            "node": "Switch",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Not Running": {
-      "main": [
-        [
-          {
-            "node": "Get Issue",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Switch": {
-      "main": [
-        [
-          {
-            "node": "Create PR",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Post Question",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Post Stuck Reason",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Get Issue": {
       "main": [
         [
           {
-            "node": "Still Building",
+            "node": "Has Building Label?",
             "type": "main",
             "index": 0
           }
@@ -768,6 +689,86 @@
           }
         ]
       ]
+    },
+    "Has Building Label?": {
+      "main": [
+        [
+          {
+            "node": "Result Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 3 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Get Runner Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Runner Results": {
+      "main": [
+        [
+          {
+            "node": "One Item Per Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One Item Per Task": {
+      "main": [
+        [
+          {
+            "node": "Only Finished Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only Finished Tasks": {
+      "main": [
+        [
+          {
+            "node": "Get Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result Status": {
+      "main": [
+        [
+          {
+            "node": "Create PR",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Question",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post Stuck Reason",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -775,7 +776,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "fd0f32fd-0e59-45cf-9f84-66f13dbb396f",
+  "versionId": "b479a19b-5f60-4d1f-b9df-d088947d1da0",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "244e36795973ec6924748198112b0fed5d19b8f4e801b0ca8e03d1a94aa7b070"

@@ -3,26 +3,6 @@
   "nodes": [
     {
       "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "field": "minutes",
-              "minutesInterval": 3
-            }
-          ]
-        }
-      },
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.4,
-      "position": [
-        0,
-        0
-      ],
-      "id": "f0824756-165f-4da5-bdb6-0b88e20ade42",
-      "name": "Schedule Trigger"
-    },
-    {
-      "parameters": {
         "resource": "repository",
         "owner": {
           "__rl": true,
@@ -146,40 +126,6 @@
     },
     {
       "parameters": {
-        "operation": "createComment",
-        "owner": {
-          "__rl": true,
-          "value": "jacobklitgaard",
-          "mode": "name"
-        },
-        "repository": {
-          "__rl": true,
-          "value": "ai-software-factory",
-          "mode": "list",
-          "cachedResultName": "ai-software-factory",
-          "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
-        },
-        "issueNumber": "={{ $('Get Ideas').item.json.number }}",
-        "body": "=Refined by the AI step. Add the label Approved to approve, or comment to discuss.\n\n{{ $json.text }}"
-      },
-      "type": "n8n-nodes-base.github",
-      "typeVersion": 1.1,
-      "position": [
-        1024,
-        0
-      ],
-      "id": "8da2f2d1-a420-4dbc-a60f-41ec997d5595",
-      "name": "Add Comment",
-      "webhookId": "bf4a323b-044e-4c61-b3ab-2f8199e57d54",
-      "credentials": {
-        "githubApi": {
-          "id": "J47f96P8WtDM0tcz",
-          "name": "GitHub account"
-        }
-      }
-    },
-    {
-      "parameters": {
         "operation": "edit",
         "owner": {
           "__rl": true,
@@ -209,7 +155,7 @@
         0
       ],
       "id": "ce235e32-6813-404d-a2d4-968e5d01334b",
-      "name": "Set Ready",
+      "name": "Set Ready For Approval",
       "webhookId": "3f5fadc7-1594-4829-b726-afd0d948c7ec",
       "credentials": {
         "githubApi": {
@@ -217,21 +163,64 @@
           "name": "GitHub account"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "jacobklitgaard",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ai-software-factory",
+          "mode": "list",
+          "cachedResultName": "ai-software-factory",
+          "cachedResultUrl": "https://github.com/jacobklitgaard/ai-software-factory"
+        },
+        "issueNumber": "={{ $('Get Ideas').item.json.number }}",
+        "body": "=Refined by the AI step. Add the label Approved to approve, or comment to discuss.\n\n{{ $json.text }}"
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "8da2f2d1-a420-4dbc-a60f-41ec997d5595",
+      "name": "Post Specification",
+      "webhookId": "bf4a323b-044e-4c61-b3ab-2f8199e57d54",
+      "credentials": {
+        "githubApi": {
+          "id": "J47f96P8WtDM0tcz",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 3
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f0824756-165f-4da5-bdb6-0b88e20ade42",
+      "name": "Every 3 Minutes"
     }
   ],
   "pinData": {},
   "connections": {
-    "Schedule Trigger": {
-      "main": [
-        [
-          {
-            "node": "Get Ideas",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Get Ideas": {
       "main": [
         [
@@ -269,18 +258,29 @@
       "main": [
         [
           {
-            "node": "Add Comment",
+            "node": "Post Specification",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Add Comment": {
+    "Post Specification": {
       "main": [
         [
           {
-            "node": "Set Ready",
+            "node": "Set Ready For Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 3 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Get Ideas",
             "type": "main",
             "index": 0
           }
@@ -293,7 +293,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "6a93fa5e-eea8-4938-92e6-937e6e4003bf",
+  "versionId": "6ca0f97c-399d-452d-a8a1-25cb15c3d852",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "244e36795973ec6924748198112b0fed5d19b8f4e801b0ca8e03d1a94aa7b070"
