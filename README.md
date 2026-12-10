@@ -57,3 +57,17 @@ You need Docker, n8n, `uv`, the GitHub CLI (`gh`) and a Claude Pro or Max plan.
   container and can only be used against the allowed address. See `docs/` and the report.
 - The factory does not clean up after itself (work folders and branches), and the runner keeps
   results in memory.
+
+## Workflows
+
+### 01 Refine task
+![01 Refine task](docs/screenshots/01-refine-task.png)
+
+### 02 Start task
+![02 Start task](docs/screenshots/02-start-task.png)
+
+### 03 Track pull requests
+![03 Track pull requests](docs/screenshots/03-track-pull-requests.png)
+
+### 04 Collect results
+![04 Collect results](docs/screenshots/04-collect-results.png)
