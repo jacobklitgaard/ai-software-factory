@@ -4,66 +4,70 @@
 
 ```mermaid
 flowchart LR
-  H(["Human"])
-  subgraph GH["GitHub"]
-    IS["Issues and labels<br/>(task states)"]
-    PR["Pull requests"]
-    MAIN["main (protected)"]
+  human(["You"])
+  subgraph github ["GitHub"]
+    issues["Issues and labels"]
+    prs["Pull requests"]
+    main["main (protected)"]
   end
-  subgraph N8N["n8n (Docker)"]
-    W1["01 Refine task"]
-    W2["02 Start task"]
-    W3["03 Track pull requests"]
-    W4["04 Collect results"]
+  subgraph n8n ["n8n in Docker"]
+    w1["01 Refine task"]
+    w2["02 Start task"]
+    w3["03 Track PRs"]
+    w4["04 Collect results"]
   end
-  AI["AI step<br/>(OpenAI gpt-5-mini)"]
-  subgraph MAC["Local machine"]
-    R["Runner<br/>(FastAPI, port 8010)"]
-    WT["Git worktree per task<br/>(factory-work/issue-N)"]
-    CC["Coding agent<br/>(Claude Code, headless)"]
+  ai["AI step<br/>OpenAI gpt-5-mini"]
+  subgraph local ["Local machine"]
+    runner["Runner (FastAPI)"]
+    subgraph box ["Closed Docker network"]
+      agent["Agent container<br/>Claude Code"]
+      proxy["Proxy<br/>only api.anthropic.com"]
+    end
   end
+  api["Anthropic API"]
 
-  H -- "idea, approval,<br/>QA and merge" --> IS
-  W1 <-- "polls Ideas,<br/>sets labels, comments" --> IS
-  W1 -- "rough task + prompt" --> AI
-  W2 -- "polls Approved,<br/>sets Building" --> IS
-  W2 -- "POST /task" --> R
-  R --> WT
-  WT --> CC
-  R -- "checks, tests,<br/>push branch issue-N" --> GH
-  W4 -- "GET /results" --> R
-  W4 -- "creates pull request,<br/>sets Your QA" --> PR
-  W3 -- "Your QA / Done" --> IS
-  H -- "merges" --> PR
-  PR --> MAIN
+  human -->|"idea, Approved, QA"| issues
+  human -->|"merge"| prs
+  prs --> main
+  w1 <-->|"Ideas to Ready for approval"| issues
+  w1 -->|"rough task + prompt"| ai
+  w2 -->|"Approved to Building"| issues
+  w2 -->|"POST /task"| runner
+  w4 -->|"GET /results"| runner
+  w4 -->|"creates PR, sets Your QA"| prs
+  w3 -->|"Done after merge"| issues
+  runner -->|"clone, issue text"| agent
+  agent --> proxy --> api
+  runner -->|"tests, push branch issue-N"| prs
 ```
 
-## One task from idea to done
+## One task from idea to Done
 
 ```mermaid
 sequenceDiagram
-  actor You as Human
+  actor You
   participant GH as GitHub
   participant N as n8n
+  participant AI as AI step
   participant R as Runner
-  participant A as Coding agent
+  participant A as Agent container
+  participant P as Proxy
   You->>GH: issue with label Ideas
-  N->>GH: poll, label Refining
-  N->>GH: AI specification as comment, label Ready for approval
-  You->>GH: read it, label Approved
-  N->>GH: label Building
+  N->>GH: poll Ideas, set Refining
+  N->>AI: rough task + prompt
+  AI-->>N: specification
+  N->>GH: comment, set Ready for approval
+  You->>GH: read the specification, set Approved
+  N->>GH: poll Approved, set Building
   N->>R: POST /task
-  R->>A: start in its own worktree
-  A-->>R: commits and STATUS line
-  R->>R: run tests, look for flags
+  R->>R: clone repo, fetch issue text
+  R->>A: start container with prompt, /workspace and /task
+  A->>P: model calls (only api.anthropic.com allowed)
+  A-->>R: STATUS line and commits
+  R->>R: run tests in a container without network, find flags
   R->>GH: push branch issue-N
   N->>R: GET /results
-  N->>GH: create pull request, label Your QA
-  You->>GH: QA comment and merge
-  N->>GH: label Done
+  N->>GH: create pull request, set Your QA
+  You->>GH: QA comment, merge
+  N->>GH: poll closed pull requests, set Done
 ```
-
-## Human gates
-
-- `Approved`: only the human sets it, before anything is built.
-- QA and merge: only the human merges, and `main` is protected.
